@@ -1,12 +1,14 @@
 :root{
   --bg:#f7f4ee; --surface:#ffffff; --ink:#292118; --ink-2:#6b6256; --line:#e3dcd0;
   --brand:#0d5c4a; --brand-ink:#ffffff; --ok:#1d6b3a; --r-card:12px; --pad:16px;
+  --disabled-bg:#e7e0d4; --disabled-ink:#5f574c;
   --header-h:52px; --s-4:16px; --r-md:12px;
   color-scheme: light;
 }
 html[data-theme="dark"]{
   --bg:#141a18; --surface:#1c2422; --ink:#eef3f1; --ink-2:#a9b6b1; --line:#2c3835;
   --brand:#4fb79b; --brand-ink:#0b1512; --ok:#7ad3a1;
+  --disabled-bg:#26302d; --disabled-ink:#a9b6b1;
   color-scheme: dark;
 }
 *{box-sizing:border-box}
@@ -23,7 +25,7 @@ body{
 }
 .k-brand{display:flex; align-items:center; gap:10px; min-width:0}
 .k-logo{width:32px;height:32px;border-radius:9px;color:var(--brand);flex:none}
-.k-brand-text b{font-size:19px;font-weight:600}
+.k-brand-text b{font-size:17px;font-weight:600}
 .k-icon{
   width:40px;height:40px;display:grid;place-items:center;border-radius:12px;
   border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer;
@@ -63,7 +65,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 }
 .btn.primary{background:var(--brand); color:var(--brand-ink); border-color:var(--brand); flex:1 1 auto}
 .btn.ghost{flex:0 0 auto}
-.btn:disabled{opacity:.55; cursor:not-allowed}
+.btn:disabled{background:var(--disabled-bg); color:var(--disabled-ink); border-color:var(--disabled-bg); opacity:1; cursor:not-allowed}
 .results{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px}
 .results li{
   display:flex; align-items:baseline; justify-content:space-between; gap:10px;
