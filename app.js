@@ -17,6 +17,18 @@
 
   function fmt(n) { return nf.format(n); }
 
+  var AR_DIGITS = { '\u0660': '0', '\u0661': '1', '\u0662': '2', '\u0663': '3', '\u0664': '4', '\u0665': '5', '\u0666': '6', '\u0667': '7', '\u0668': '8', '\u0669': '9' };
+  function parseNum(raw) {
+    if (raw == null) return NaN;
+    var s = String(raw).trim();
+    if (!s) return NaN;
+    s = s.replace(/[\u0660-\u0669]/g, function (ch) { return AR_DIGITS[ch]; });
+    s = s.replace(/[\u066B\u060C,]/g, '.').replace(/[\u066C\s]/g, '');
+    s = s.replace(/[^0-9.]/g, '');
+    if ((s.match(/\./g) || []).length > 1) s = s.replace(/\.(?=.*\.)/g, '');
+    return parseFloat(s);
+  }
+
   function addRow(focus) {
     seq += 1;
     var wrap = document.createElement('div');
@@ -27,12 +39,19 @@
       '<div class="name"><label for="n' + seq + '">اسم المنتج (اختياري)</label>' +
       '<input id="n' + seq + '" class="in-name" type="text" placeholder="مثال: أرز مصري" autocomplete="off"></div>' +
       '<div><label for="p' + seq + '">السعر (ج.م)</label>' +
-      '<input id="p' + seq + '" class="in-price" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0٫00"></div>' +
+      '<input id="p' + seq + '" class="in-price" type="text" inputmode="decimal" autocomplete="off" placeholder="٠٫٠٠"></div>' +
       '<div class="qty"><div><label for="q' + seq + '">الكمية</label>' +
-      '<input id="q' + seq + '" class="in-qty" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></div>' +
+      '<input id="q' + seq + '" class="in-qty" type="text" inputmode="decimal" autocomplete="off" placeholder="٠"></div>' +
       '<div><label for="u' + seq + '">الوحدة</label><select id="u' + seq + '" class="in-unit">' +
-      '<option>جم</option><option>كجم</option><option>مل</option><option>لتر</option><option>قطعة</option>' +
+      '<option>كجم</option><option>جم</option><option>لتر</option><option>مل</option><option>قطعة</option>' +
       '</select></div></div>';
+    var lastUnit = null;
+    try { lastUnit = localStorage.getItem('miyar.unit'); } catch (err) {}
+    var sel = wrap.querySelector('.in-unit');
+    if (lastUnit && UNITS[lastUnit]) sel.value = lastUnit;
+    sel.addEventListener('change', function () {
+      try { localStorage.setItem('miyar.unit', sel.value); } catch (err) {}
+    });
     rowsEl.appendChild(wrap);
     wrap.querySelector('.del').addEventListener('click', function () {
       wrap.remove();
@@ -57,8 +76,8 @@
     var rows = rowsEl.children;
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
-      var price = parseFloat(r.querySelector('.in-price').value);
-      var qty = parseFloat(r.querySelector('.in-qty').value);
+      var price = parseNum(r.querySelector('.in-price').value);
+      var qty = parseNum(r.querySelector('.in-qty').value);
       var unit = r.querySelector('.in-unit').value;
       var name = (r.querySelector('.in-name').value || '').trim();
       if (!(price > 0) || !(qty > 0)) continue;
